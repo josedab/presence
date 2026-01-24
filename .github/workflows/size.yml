@@ -1,0 +1,122 @@
+name: Bundle Size
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/*/src/**'
+      - 'packages/*/package.json'
+      - 'pnpm-lock.yaml'
+      - '.size-limit.json'
+
+jobs:
+  size:
+    name: Bundle Size Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Checkout base branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.base_ref }}
+          path: base
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'pnpm'
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build packages
+        run: pnpm build
+
+      - name: Check bundle size limits
+        run: pnpm size
+
+      - name: Get current sizes
+        id: current
+        run: |
+          echo "sizes<<EOF" >> $GITHUB_OUTPUT
+          pnpm size:check >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+
+      - name: Build base branch
+        run: |
+          cd base
+          pnpm install --frozen-lockfile
+          pnpm build
+        continue-on-error: true
+
+      - name: Get base sizes
+        id: base
+        run: |
+          cd base
+          echo "sizes<<EOF" >> $GITHUB_OUTPUT
+          pnpm size:check 2>/dev/null >> $GITHUB_OUTPUT || echo "[]" >> $GITHUB_OUTPUT
+          echo "EOF" >> $GITHUB_OUTPUT
+        continue-on-error: true
+
+      - name: Generate size report
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const current = JSON.parse(`${{ steps.current.outputs.sizes }}`);
+            const base = JSON.parse(`${{ steps.base.outputs.sizes }}` || '[]');
+
+            let comment = '## 📦 Bundle Size Report\n\n';
+            comment += '| Package | Size (gzip) | Limit | Change |\n';
+            comment += '|---------|-------------|-------|--------|\n';
+
+            for (const pkg of current) {
+              const basePkg = base.find(b => b.name === pkg.name);
+              const baseSize = basePkg ? basePkg.size : 0;
+              const diff = pkg.size - baseSize;
+              const diffPercent = baseSize > 0 ? ((diff / baseSize) * 100).toFixed(1) : 'N/A';
+
+              let changeIcon = '';
+              let changeText = '';
+              if (diff > 0) {
+                changeIcon = '🔺';
+                changeText = `+${(diff / 1024).toFixed(2)} KB (+${diffPercent}%)`;
+              } else if (diff < 0) {
+                changeIcon = '🔽';
+                changeText = `${(diff / 1024).toFixed(2)} KB (${diffPercent}%)`;
+              } else {
+                changeIcon = '✅';
+                changeText = 'No change';
+              }
+
+              const sizeKB = (pkg.size / 1024).toFixed(2);
+              const limitKB = pkg.sizeLimit ? pkg.sizeLimit : 'N/A';
+              const passed = pkg.passed !== false ? '✅' : '❌';
+
+              comment += `| ${pkg.name} | ${sizeKB} KB ${passed} | ${limitKB} | ${changeIcon} ${changeText} |\n`;
+            }
+
+            comment += '\n<details><summary>Size limit configuration</summary>\n\n';
+            comment += '```json\n';
+            comment += JSON.stringify(current, null, 2);
+            comment += '\n```\n</details>';
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });
+
+      - name: Add size summary
+        run: |
+          echo "## Bundle Sizes" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          pnpm size 2>&1 | tee -a $GITHUB_STEP_SUMMARY

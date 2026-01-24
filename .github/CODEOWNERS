@@ -1,0 +1,34 @@
+# CODEOWNERS - Default reviewers for the Presence repository
+# These owners will be requested for review when someone opens a pull request.
+# Order matters - last matching pattern takes precedence.
+
+# Default owners for everything in the repo
+* @presence/maintainers
+
+# Core packages - require core team review
+/packages/core/ @presence/core-team
+/packages/shared/ @presence/core-team
+
+# Framework SDKs - framework specialists
+/packages/react/ @presence/react-team
+/packages/vue/ @presence/vue-team
+/packages/svelte/ @presence/svelte-team
+
+# Server/Backend
+/apps/server/ @presence/backend-team
+
+# Configuration files - maintainers only
+/packages/eslint-config/ @presence/maintainers
+/packages/typescript-config/ @presence/maintainers
+
+# CI/CD and automation - maintainers only
+/.github/ @presence/maintainers
+/turbo.json @presence/maintainers
+/pnpm-workspace.yaml @presence/maintainers
+
+# Documentation - anyone can contribute, but maintainers review
+*.md @presence/maintainers
+/docs/ @presence/docs-team
+
+# Examples - lower barrier for contribution
+/examples/ @presence/maintainers

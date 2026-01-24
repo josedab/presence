@@ -1,0 +1,35 @@
+[
+  {
+    "name": "@presence/core",
+    "path": "packages/core/dist/index.js",
+    "limit": "40 KB",
+    "gzip": true
+  },
+  {
+    "name": "@presence/react",
+    "path": "packages/react/dist/index.js",
+    "limit": "45 KB",
+    "gzip": true,
+    "ignore": ["react", "react-dom"]
+  },
+  {
+    "name": "@presence/vue",
+    "path": "packages/vue/dist/index.js",
+    "limit": "45 KB",
+    "gzip": true,
+    "ignore": ["vue"]
+  },
+  {
+    "name": "@presence/svelte (stores)",
+    "path": "packages/svelte/dist/stores/index.js",
+    "limit": "40 KB",
+    "gzip": true,
+    "ignore": ["svelte", "svelte/store"]
+  },
+  {
+    "name": "@presence/shared",
+    "path": "packages/shared/dist/index.js",
+    "limit": "2 KB",
+    "gzip": true
+  }
+]
