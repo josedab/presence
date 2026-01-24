@@ -1,0 +1,60 @@
+{
+  "name": "presence",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Universal Real-time Collaboration Engine - Add Figma-like collaboration to any app",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/presence/presence.git"
+  },
+  "license": "MIT",
+  "author": "Presence Team",
+  "type": "module",
+  "scripts": {
+    "build": "turbo run build",
+    "clean": "turbo run clean && rm -rf node_modules",
+    "dev": "turbo run dev",
+    "docs": "typedoc",
+    "docs:watch": "typedoc --watch",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,md}\"",
+    "lint": "turbo run lint",
+    "prepare": "husky",
+    "test": "turbo run test",
+    "test:coverage": "turbo run test:coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:visual": "playwright test e2e/visual.spec.ts",
+    "typecheck": "turbo run typecheck",
+    "size": "size-limit",
+    "size:check": "size-limit --json",
+    "changeset": "changeset",
+    "version-packages": "changeset version",
+    "release": "turbo run build && changeset publish"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^2.27.7",
+    "@playwright/test": "^1.48.0",
+    "@size-limit/preset-small-lib": "^11.1.6",
+    "husky": "^9.1.6",
+    "lint-staged": "^15.2.10",
+    "prettier": "^3.3.3",
+    "size-limit": "^11.1.6",
+    "turbo": "^2.1.2",
+    "typedoc": "^0.26.10",
+    "typedoc-plugin-markdown": "^4.2.9"
+  },
+  "packageManager": "pnpm@9.10.0",
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,yaml}": [
+      "prettier --write"
+    ]
+  }
+}
