@@ -1,0 +1,39 @@
+# Auto detect text files and perform LF normalization
+* text=auto eol=lf
+
+# Explicitly declare text files
+*.ts text
+*.tsx text
+*.js text
+*.jsx text
+*.vue text
+*.svelte text
+*.json text
+*.md text
+*.yml text
+*.yaml text
+*.css text
+*.html text
+
+# Denote binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.pdf binary
+
+# Keep lockfiles consistent
+pnpm-lock.yaml -diff linguist-generated=true
+
+# Mark generated files
+dist/** linguist-generated=true
+coverage/** linguist-generated=true
+
+# Mark configuration packages as non-language
+packages/eslint-config/** linguist-vendored
+packages/typescript-config/** linguist-vendored
