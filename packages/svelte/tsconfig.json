@@ -1,0 +1,9 @@
+{
+  "extends": "@presence/typescript-config/svelte.json",
+  "compilerOptions": {
+    "rootDir": "./src",
+    "outDir": "./dist"
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "tests"]
+}
