@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Build artifacts (we copy these explicitly)
+dist/
+
+# Test files
+tests/
+*.test.ts
+coverage/
+
+# Development files
+.turbo/
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# Git
+.git/
+.gitignore
+
+# Documentation
+*.md
+!README.md
